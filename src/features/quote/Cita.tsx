@@ -27,21 +27,23 @@ function Cita() {
 
   return (
     <ContenedorCita>
-      <TextoCita>{obtenerMensaje(cita, estadoPedido)}</TextoCita>
-      <AutorCita>{personaje}</AutorCita>
+      <TextoCita data-testid="contenido-cita">{obtenerMensaje(cita, estadoPedido)}</TextoCita>
+      <AutorCita data-testid="autor-cita">{personaje}</AutorCita>
       <Input
         aria-label="Author Cita"
         value={valorInput}
         onChange={(e) => setValorInput(e.target.value)}
         placeholder="Ingresa el nombre del autor"
+        data-testid="input-cita"
       />
       <Boton
+      data-testid="boton-cita"
         aria-label={valorInput ? "Obtener Cita" : "Obtener cita aleatoria"}
         onClick={onClickObtenerCita}
       >
         {valorInput ? "Obtener Cita" : "Obtener cita aleatoria"}
       </Boton>
-      <Boton aria-label="Borrar" onClick={onClickBorrar} secondary={true}>
+      <Boton aria-label="Borrar" data-testid="boton-borrar" onClick={onClickBorrar} secondary={true}>
         Borrar
       </Boton>
     </ContenedorCita>
