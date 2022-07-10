@@ -32,6 +32,15 @@ beforeAll(() => {
 });
 
 describe("Componente Cita", () => {
+  test('Debería renderizar correctamente', async () => { 
+    render(
+    <Provider store={store}>
+      <Cita />
+    </Provider>)
+    expect(await screen.findByText("No se encontro ninguna cita")).toBeInTheDocument();
+    }); 
+
+
   test("Búsqueda y visualización de una cita de un personaje, indicando el nombre de dicho personaje", async () => {
     render(
       <Provider store={store}>
@@ -88,6 +97,40 @@ describe("Componente Cita", () => {
     user.click(botonCita);
 
     expect(await screen.findByText("Por favor ingrese un nombre válido")).toBeInTheDocument;
+  })
+  test("Al ingresar un nombre no válido, debería mostrar un mensaje de error", async () => {
+    render(
+      <Provider store={store}>
+        <Cita />
+      </Provider>
+    );
+    const inputCita = screen.getByTestId("input-cita");
+    const botonCita = screen.getByTestId("boton-cita");
+    const user = userEvent.setup();
+    user.type(inputCita, "Virginia");
+    user.click(botonCita);
+
+    expect(await screen.findByText("Por favor ingrese un nombre válido")).toBeInTheDocument;
+  })
+  test("Al ingresar una letra en el input, el botón debería cambiar a mostrar Obtener cita", async () => {
+    render(
+      <Provider store={store}>
+        <Cita />
+      </Provider>);
+    const inputCita = screen.getByTestId("input-cita");
+    const user = userEvent.setup();
+    user.type(inputCita, "H");
+
+    ;
+    expect(await screen.findByText("Obtener Cita")).toBeInTheDocument;
+  })
+  test("El botón de Obtener cita debe tener color  #fdd835", async () => {
+    render(
+      <Provider store={store}>
+        <Cita />
+      </Provider>
+    );
+   expect(await screen.getByTestId("boton-cita")).toHaveStyle(`background-color: #fdd835`);
   })
 }
   );
