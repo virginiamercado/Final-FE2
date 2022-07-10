@@ -3,7 +3,6 @@ import styled from "styled-components";
 export interface IpropsStyledButton {
   isActive?: Boolean;
   onClick: () => void;
-  children: React.ReactNode;
   key: string;
 }
 

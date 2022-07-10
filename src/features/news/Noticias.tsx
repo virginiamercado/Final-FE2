@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
-import { SuscribeImage, CloseButton as Close } from "../../assets";
 import { obtenerNoticias } from "./fakeRest";
+import ModalNoticia from "./ModalNoticia";
+import { formatearTitulo, CalcularTiempoTranscurrido } from "./newsHelpers";
 import {
-  CloseButton,
-  TarjetaModal,
-  ContenedorModal,
-  DescripcionModal,
-  ImagenModal,
-  TituloModal,
   TarjetaNoticia,
   FechaTarjetaNoticia,
   DescripcionTarjetaNoticia,
@@ -17,8 +12,6 @@ import {
   ListaNoticias,
   TituloNoticias,
   BotonLectura,
-  BotonSuscribir,
-  CotenedorTexto,
 } from "./styled";
 
 export interface INoticiasNormalizadas {
@@ -38,28 +31,20 @@ const Noticias = () => {
   useEffect(() => {
     const obtenerInformacion = async () => {
       const respuesta = await obtenerNoticias();
-
-      const data = respuesta.map((n) => {
-        const titulo = n.titulo
-          .split(" ")
-          .map((str) => {
-            return str.charAt(0).toUpperCase() + str.slice(1);
-          })
-          .join(" ");
-
-        const ahora = new Date();
-        const minutosTranscurridos = Math.floor(
-          (ahora.getTime() - n.fecha.getTime()) / 60000
-        );
+      // se cambia el argumento "n" por "noticia" para que sea descriptivo
+      const data = respuesta.map((noticia) => {
+        // Se crean dos funciones: para formatear el título de la noticia y para el cálculo de tiempo transcurrido en base al principio de responsabilidad única
+        const titulo = formatearTitulo(noticia.titulo);
+        const minutosTranscurridos = CalcularTiempoTranscurrido(noticia.fecha);
 
         return {
-          id: n.id,
+          id: noticia.id,
           titulo,
-          descripcion: n.descripcion,
+          descripcion: noticia.descripcion,
           fecha: `Hace ${minutosTranscurridos} minutos`,
-          esPremium: n.esPremium,
-          imagen: n.imagen,
-          descripcionCorta: n.descripcion.substring(0, 100),
+          esPremium: noticia.esPremium,
+          imagen: noticia.imagen,
+          descripcionCorta: noticia.descripcion.substring(0, 100),
         };
       });
 
@@ -69,63 +54,32 @@ const Noticias = () => {
     obtenerInformacion();
   }, []);
 
+
   return (
     <ContenedorNoticias>
       <TituloNoticias>Noticias de los Simpsons</TituloNoticias>
       <ListaNoticias>
-        {noticias.map((n) => (
-          <TarjetaNoticia>
-            <ImagenTarjetaNoticia src={n.imagen} />
-            <TituloTarjetaNoticia>{n.titulo}</TituloTarjetaNoticia>
-            <FechaTarjetaNoticia>{n.fecha}</FechaTarjetaNoticia>
+        {noticias.map((noticia) => (
+          <TarjetaNoticia key={noticia.titulo}>
+            <ImagenTarjetaNoticia src={noticia.imagen} alt="new-image" />
+            <TituloTarjetaNoticia>{noticia.titulo}</TituloTarjetaNoticia>
+            <FechaTarjetaNoticia>{noticia.fecha}</FechaTarjetaNoticia>
             <DescripcionTarjetaNoticia>
-              {n.descripcionCorta}
+              {noticia.descripcionCorta}
             </DescripcionTarjetaNoticia>
-            <BotonLectura onClick={() => setModal(n)}>Ver más</BotonLectura>
+            <BotonLectura onClick={() => setModal(noticia)}>Ver más</BotonLectura>
           </TarjetaNoticia>
         ))}
-        {modal ? (
-          modal.esPremium ? (
-            <ContenedorModal>
-              <TarjetaModal>
-                <CloseButton onClick={() => setModal(null)}>
-                  <img src={Close} alt="close-button" />
-                </CloseButton>
-                <ImagenModal src={SuscribeImage} alt="mr-burns-excelent" />
-                <CotenedorTexto>
-                  <TituloModal>Suscríbete a nuestro Newsletter</TituloModal>
-                  <DescripcionModal>
-                    Suscríbete a nuestro newsletter y recibe noticias de
-                    nuestros personajes favoritos.
-                  </DescripcionModal>
-                  <BotonSuscribir
-                    onClick={() =>
-                      setTimeout(() => {
-                        alert("Suscripto!");
-                        setModal(null);
-                      }, 1000)
-                    }
-                  >
-                    Suscríbete
-                  </BotonSuscribir>
-                </CotenedorTexto>
-              </TarjetaModal>
-            </ContenedorModal>
-          ) : (
-            <ContenedorModal>
-              <TarjetaModal>
-                <CloseButton onClick={() => setModal(null)}>
-                  <img src={Close} alt="close-button" />
-                </CloseButton>
-                <ImagenModal src={modal.imagen} alt="news-image" />
-                <CotenedorTexto>
-                  <TituloModal>{modal.titulo}</TituloModal>
-                  <DescripcionModal>{modal.descripcion}</DescripcionModal>
-                </CotenedorTexto>
-              </TarjetaModal>
-            </ContenedorModal>
-          )
-        ) : null}
+        {//Se crea un nuevo componente ModalNoticia para el renderizado de modal premium y no premium 
+        modal && (
+          <ModalNoticia
+            esPremium={modal.esPremium}
+            setModal={setModal}
+            imagen={modal.imagen}
+            titulo={modal.titulo}
+            descripcion={modal.descripcion}
+          />
+        )}
       </ListaNoticias>
     </ContenedorNoticias>
   );

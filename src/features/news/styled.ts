@@ -147,9 +147,11 @@ export const CloseButton = styled.button`
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
+  background-color: transparent;
 
   & img {
     max-width: 100%;
+    bacgrkound-color:none
   }
 
   &:hover {
@@ -206,4 +208,8 @@ export const BotonSuscribir = styled.button`
   margin-top: 1rem;
   font-weight: bold;
   font-family: "Homer Simpson Revised", sans-serif;
+
+  &:hover {
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+  }
 `;
